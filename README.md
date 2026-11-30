@@ -1,10 +1,106 @@
-# Xưởng video khoa học đời thường
+# Visual Math & AI — Automated Local Video Pipeline
 
-Công cụ Python và giao diện web cục bộ để làm video tiếng Việt về cơ thể, cảm giác, trí nhớ và hành vi. Luồng hiện có: kịch bản → duyệt văn bản → giọng đọc → phân cảnh → prompt → ảnh Google Flow → dựng → metadata và kiểm tra.
+Dòng sản xuất video tiếng Việt về Toán học & AI (kiểu 3Blue1Brown), chạy 100% cục bộ trên Windows (RTX 3060, 32GB RAM, Python 3.14). Không dùng Google Flow/ComfyUI — thay vào đó dùng **Manim Community v0.22.1** cho animation toán học, **edge-tts** cho giọng đọc Việt Nam (vi-VN-NamMinhNeural / vi-VN-HoaiMyNeural), **FFmpeg** cho dựng.
 
-Module mới độc lập: [flow_gen — tạo ảnh theo ID cảnh](flow_gen/README.md), hỗ trợ gửi lô, chờ ảnh thực, profile ngoài repo và state chạy tiếp. Theo lựa chọn chủ repo, code cũ được giữ; các lệnh Studio/`run.py flow` bên dưới vẫn dùng tích hợp cũ, chưa chuyển sang module mới. Chưa nghiệm thu ba cảnh trên Flow thật; các bước thay nhịp cảnh và tích hợp renderer chưa thực hiện.
+## Cấu trúc repo (sau khi restructure)
 
-Định hướng hiện tại: video ngang **16:9**, nhân vật `stick-orange`, nền giấy kem. Xem [cấu hình định hướng](config/channel-direction.yaml) và [quy tắc repo](AGENTS.md). Đây là công cụ hỗ trợ sản xuất; chạy xong một bước không đồng nghĩa nội dung đã được xem, nghe hoặc duyệt chất lượng.
+```text
+Script/
+├── AGENTS.md                    # Ràng buộc trung thực, quy trình Flow, quy tắc lưu tệp
+├── README.md                    # File này
+├── config/                      # Cấu hình dùng chung
+├── docs/                        # Tài liệu kỹ thuật
+├── flow_gen/                    # Module Flow mới (độc lập, chưa nghiệm thu)
+├── projects/                    # TẤT CẢ sản phẩm tập nằm ở đây (được .gitignore)
+│   ├── visual-math-ai/          # Episode 1: Gradient Descent (HOÀN THÀNH)
+│   │   ├── final/final.mp4      # Video xuất cuối (91.77s, 1920x1080, 7.3MB)
+│   │   ├── manim_scenes/        # 7 scene classes + animations.py
+│   │   ├── scripts/             # Kịch bản 7 cảnh
+│   │   ├── voice/               # 7 file voice edge-tts
+│   │   └── renders/             # 7 file MP4 Manim render
+│   └── tap-02-mind-games/       # Episode 2: Mind Games (ĐANG LÀM)
+│       ├── manim_scenes/        # 7 scene classes + animations.py
+│       ├── scripts/             # Kịch bản 7 cảnh
+│       ├── renders/             # 7 file MP4 Manim render (đã copy)
+│       ├── voice/               # 7 file voice (đang tạo)
+│       └── final/               # final.mp4 (chưa có)
+├── run.py                       # CLI chính (cũ, cho pipeline Flow)
+├── requirements.txt             # Dependencies đầy đủ
+└── requirements-local.txt       # Dependencies cho Studio cục bộ
+```
+
+## Các tập đã làm / đang làm
+
+| Tập | Chủ đề | Trạng thái | Video cuối |
+|-----|--------|------------|------------|
+| 1 | Gradient Descent (Đạo hàm & Gradient Descent) | ✅ Hoàn thành | `projects/visual-math-ai/final/final.mp4` (91.77s) |
+| 2 | Mind Games — Cờ Vây/Vua/Tướng + AI (Minimax → AlphaZero) | ✅ Hoàn thành | `projects/tap-02-mind-games/final/final.mp4` (134s, 2:14) |
+
+## Môi trường & Cài đặt
+
+```powershell
+git clone https://github.com/HHV01/flow-video.git
+cd flow-video
+py -3.14 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+# Cần MiKTeX trong PATH: C:\Users\VNTT\AppData\Local\Programs\MiKTeX\miktex\bin\x64
+# Cần FFmpeg trong PATH
+.\.venv\Scripts\python.exe run.py doctor --json
+```
+
+## Chạy Episode 1 (đã xong, tham khảo)
+
+```powershell
+$env:PATH += ";C:\Users\VNTT\AppData\Local\Programs\MiKTeX\miktex\bin\x64"
+# Render từng scene (đã xong, output ở media/videos/scene_template/1080p30/)
+# Copy sang projects/visual-math-ai/renders/
+# Tạo voice: python projects/visual-math-ai/pipeline/generate_voices.py
+# Ghép voice+video: python projects/visual-math-ai/pipeline/merge_voice_video.py
+# Concat: python projects/visual-math-ai/pipeline/concat_final.py
+```
+
+## Chạy Episode 2 (HOÀN THÀNH)
+
+```powershell
+$env:PATH += ";C:\Users\VNTT\AppData\Local\Programs\MiKTeX\miktex\bin\x64"
+# 1. Render 7 scene Manim (ĐÃ XONG)
+manim -pql "projects\tap-02-mind-games\manim_scenes\scene_template.py" Scene01_Intro
+manim -pql "projects\tap-02-mind-games\manim_scenes\scene_template.py" Scene02_GameTheory
+manim -pql "projects\tap-02-mind-games\manim_scenes\scene_template.py" Scene03_Minimax
+manim -pql "projects\tap-02-mind-games\manim_scenes\scene_template.py" Scene04_Go
+manim -pql "projects\tap-02-mind-games\manim_scenes\scene_template.py" Scene05_MCTS
+manim -pql "projects\tap-02-mind-games\manim_scenes\scene_template.py" Scene06_AlphaZero
+manim -pql "projects\tap-02-mind-games\manim_scenes\scene_template.py" Scene07_Outro
+
+# 2. Copy MP4 từ media/videos/scene_template/1080p30/ → projects/tap-02-mind-games/renders/ (ĐÃ XONG)
+
+# 3. Tạo voice 7 cảnh (ĐÃ XONG)
+python projects/tap-02-mind-games/pipeline/generate_voices.py
+
+# 4. Ghép voice+video từng cảnh (ĐÃ XONG)
+python projects/tap-02-mind-games/pipeline/merge_voice_video.py
+
+# 5. Concat 7 đoạn → final.mp4 (ĐÃ XONG)
+python projects/tap-02-mind-games/pipeline/concat_final.py
+
+# Video cuối: projects/tap-02-mind-games/final/final.mp4 (134s, 1920x1080, 6.07 MB)
+```
+
+## Tham sốovisual thống nhất (Series)
+
+- **Background**: `#0F0F1A` (Dark navy)
+- **MAX / Policy / Progress**: `#00D4FF` (Cyan)
+- **MIN / Value / Prune**: `#FF6B6B` (Red)
+- **Highlight / Alpha-Beta cut / UCT**: `#FFD93D` (Gold)
+- **Neural / Network**: `#AA66FF` (Purple)
+- **MCTS / Search**: `#00FF88` (Green)
+- **Text**: `#FFFFFF` / `#CCCCCC`
+- **Font**: Sans cho text, Monospace cho công thức/code
+- **Không dùng LaTeX** — toàn bộ công thức dùng `Text(font="Monospace")`
+
+## Pipeline cũ (Flow/ComfyUI) — vẫn giữ cho tham khảo
+
+Xem phần dưới đây nếu cần chạy pipeline cũ (nhân vật stick-orange, nền giấy kem, Google Flow):
 
 ## Cài đặt trên Windows
 
